@@ -12,12 +12,13 @@ Thanks for helping make fantasy football questions answerable by an AI assistant
 
 ## Development setup
 
-You need Node.js 20 or newer.
+You need Node.js 20 or newer. Any of `npm`, `pnpm`, `yarn`, or `bun` works locally (`package-lock.json` remains the lockfile used by CI). Use `pnpm run setup` (not `pnpm setup`) and `bun run test` (not `bun test`).
 
 ```bash
 git clone https://github.com/joscaz/sleeper-mcp.git
 cd sleeper-mcp
-npm ci
+npm ci                # or: pnpm install | yarn install | bun install
+npm run setup         # interactive build + MCP client config (always --read-only)
 npm test              # unit tests against recorded fixtures, no network
 npm run typecheck
 npm run dev           # stdio server from TypeScript sources
@@ -41,7 +42,9 @@ The first run downloads Sleeper's player database (~5 MB) and caches it under `~
 | `src/injuries/` | Optional read-only injury feed, strict identity matching, source timestamps and conservative disagreement handling |
 | `src/tools/` | One file per tool family (leagues, rosters, transactions, drafts, players, stats) |
 | `tests/` | Vitest suites; `fixtures.ts` is a small 4-team league served by a fake `fetch` |
+| `scripts/setup.ts` | Multi-package-manager interactive/CLI MCP setup helper (uses `scripts/setup-lib.ts`) |
 | `scripts/smoke.ts` | End-to-end check against the live API |
+| `AGENTS.md` | Onboarding and contributor guardrails for AI coding assistants |
 
 ## Adding or changing a tool
 
