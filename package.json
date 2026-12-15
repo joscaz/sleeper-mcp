@@ -54,6 +54,7 @@
     "dev": "tsx src/index.ts",
     "dev:http": "tsx src/index.ts --http --port 3000",
     "start": "node dist/index.js",
+    "setup": "tsx scripts/setup.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "tsx scripts/smoke.ts",

@@ -47,13 +47,23 @@ The 28 read tools need no login. They use Sleeper by default; [optional injury c
 
 ## Quick start
 
-Requires Git, Node.js 20+ and npm. **Install from source; this project is not currently distributed on npm.** npm is used below to install dependencies and build the local server, not to download a published `@joscaz/sleeper-mcp` package.
+Requires Git, Node.js 20+ and a package manager (`npm`, `pnpm`, `yarn`, or `bun`). **Install from source; this project is not currently distributed on npm.** Your package manager is used below to install dependencies and build the local server, not to download a published `@joscaz/sleeper-mcp` package.
 
 ```bash
 git clone https://github.com/joscaz/sleeper-mcp.git
 cd sleeper-mcp
-npm ci
-npm run build
+npm ci                 # or: pnpm install | yarn install | bun install
+npm run setup          # or: pnpm run setup | yarn run setup | bun run setup
+```
+
+The interactive `setup` script builds `dist/index.js` using your package manager, resolves your exact `node` and checkout paths, optionally verifies your Sleeper username, and configures detected MCP clients (Antigravity, Claude Desktop, Claude Code, Cursor, Windsurf) in `--read-only` mode. Pass `--print` to preview without writing files, or `--yes --user <name> --client <client>` for non-interactive setup.
+
+> **Note:** Use `pnpm run setup` (not `pnpm setup`, which configures pnpm's own `PNPM_HOME`) and `bun run test` (not `bun test`, which runs Bun's built-in test runner instead of Vitest).
+
+Prefer manual setup? Build directly and copy one of the configs below:
+
+```bash
+npm run build          # or: pnpm run build | yarn run build | bun run build
 node dist/index.js --help
 ```
 
@@ -83,9 +93,12 @@ The examples use `--read-only`, so they cannot change your account even if sessi
 claude mcp add sleeper -e SLEEPER_USERNAME=your_sleeper_username -- node /absolute/path/to/sleeper-mcp/dist/index.js --read-only
 ```
 
-### Cursor / Windsurf / other stdio clients
+### Antigravity / Cursor / Windsurf / other stdio clients
 
-Same shape: command `node`, args `["/absolute/path/to/sleeper-mcp/dist/index.js", "--read-only"]`, env `SLEEPER_USERNAME`.
+Same `mcpServers.sleeper` shape as Claude Desktop above:
+- **Antigravity:** `~/.gemini/config/mcp_config.json`
+- **Cursor:** `~/.cursor/mcp.json`
+- **Windsurf:** `~/.codeium/windsurf/mcp_config.json`
 
 ### Updating your checkout
 
@@ -93,8 +106,8 @@ From a clean checkout on the branch you want to follow:
 
 ```bash
 git pull --ff-only
-npm ci
-npm run build
+npm ci                 # or: pnpm install | yarn install | bun install
+npm run build          # or: pnpm run build | yarn run build | bun run build
 ```
 
 Restart your MCP client afterwards. If you have local changes or a detached release tag, choose how to preserve or update those before pulling.
@@ -312,11 +325,14 @@ CLI flags: `--http`, `--port <n>`, `--host <addr>`, `--user <name>`, `--read-onl
 
 ## Development
 
+Use `npm`, `pnpm`, `yarn`, or `bun` (`package-lock.json` is the canonical lockfile for CI):
+
 ```bash
-npm ci
+npm ci                 # or: pnpm install | yarn install | bun install
+npm run setup          # interactive build + MCP client configuration
 npm run dev            # stdio server via tsx
 npm run dev:http       # HTTP on :3000
-npm test               # vitest (unit + in-memory MCP + HTTP integration)
+npm test               # vitest (with bun: bun run test)
 npm run typecheck
 npm run smoke          # live checks against the real Sleeper API
 SLEEPER_USERNAME=you npm run smoke   # also exercises your own leagues
@@ -335,6 +351,7 @@ src/
   sleeper/            API client, TTL cache, player store, types
   tools/              Tool registrations grouped by domain
 tests/                Fixtures + fake fetch; no network needed
+scripts/setup.ts      Interactive/CLI multi-package-manager MCP setup helper
 scripts/smoke.ts      Live end-to-end check
 ```
 
