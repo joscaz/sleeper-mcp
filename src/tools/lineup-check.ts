@@ -8,7 +8,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { NO_USER_HINT, loadLeague, resolveUserId, resolveWeek, ToolError, type ServerContext } from "../context.js";
-import { SLOT_ELIGIBILITY, teamLabel } from "../format.js";
+import { SLOT_ELIGIBILITY, isActiveLeague, teamLabel } from "../format.js";
 import { isTeamDefense, type PlayerRef } from "../sleeper/players.js";
 import type { League, Matchup, NflState, StatMap } from "../sleeper/types.js";
 import { freshenRoster } from "./account.js";
@@ -258,7 +258,7 @@ function canPlay(ctx: ServerContext, playerId: string, slot: string): boolean {
 
 function skipReason(league: League): string | null {
   if (Number(league.settings?.best_ball) === 1) return "best ball league: Sleeper sets the lineup automatically";
-  if (league.status === "in_season" || league.status === "post_season") return null;
+  if (isActiveLeague(league)) return null;
   if (league.status === "pre_draft") return "has not drafted yet";
   if (league.status === "drafting") return "draft in progress";
   if (league.status === "complete") return "season is over";

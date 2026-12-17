@@ -196,11 +196,19 @@ describe("compare_lineups", () => {
     expect(accountCalls).toBe(0);
   });
 
+  it("supports fantasy playoff leagues (status post_season) during the NFL regular season", async () => {
+    await setup({ [`/league/${LEAGUE_ID}`]: { ...league, status: "post_season" } });
+    const result = await compare([laporta]);
+    expect(result.scenarios[0]).toMatchObject({ valid: true, projected_points_delta: 10.6 });
+    expect(result.baseline.win_pct).not.toBeNull();
+  });
+
   it.each([
     { routes: { [SCHEDULE_URL]: () => ({ status: 503 }) }, message: /NFL schedule/ },
     { routes: { "/projections/nfl/regular/2026/5": {} }, message: /No projections/ },
     { routes: { [`/league/${LEAGUE_ID}/matchups/5`]: [] }, message: /No unambiguous weekly/ },
     { routes: { "/state/nfl": { ...state, season_type: "pre" } }, message: /current regular-season/ },
+    { routes: { [`/league/${LEAGUE_ID}`]: { ...league, status: "complete" } }, message: /current regular-season/ },
     { routes: { [`/league/${LEAGUE_ID}`]: { ...league, settings: { ...league.settings, best_ball: 1 } } }, message: /Best-ball/ },
   ])("fails clearly when the comparison has insufficient or unsupported data", async ({ routes, message }) => {
     const { call } = await setup(routes);

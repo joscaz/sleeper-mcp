@@ -8,7 +8,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { loadLeague, resolveRoster, resolveWeek, ToolError, type LeagueBundle, type ServerContext } from "../context.js";
-import { SLOT_ELIGIBILITY, isoDate, startingSlots, teamLabel } from "../format.js";
+import { SLOT_ELIGIBILITY, isActiveLeague, isoDate, startingSlots, teamLabel } from "../format.js";
 import type { GqlRoster, GqlTransaction, SleeperGraphqlClient } from "../sleeper/graphql.js";
 import { normalizeName, playerFullName } from "../sleeper/players.js";
 import type { Roster, Transaction } from "../sleeper/types.js";
@@ -143,7 +143,7 @@ export function registerAccountTools(server: McpServer, ctx: ServerContext): voi
         ctx.client.cache.delete(`GET /league/${encodeURIComponent(league_id)}`);
         const bundle = await loadLeague(ctx, league_id);
         await ctx.players.ensureLoaded();
-        const week = bundle.league.status === "in_season" ? await currentLineupWeek(ctx, bundle) : undefined;
+        const week = isActiveLeague(bundle.league) ? await currentLineupWeek(ctx, bundle) : undefined;
         let roster = await resolveOwnRoster(ctx, bundle, roster_id, week !== undefined);
         if (week !== undefined) roster = await weeklyRoster(ctx, bundle, roster, week, true);
         const plan = planLineup(ctx, bundle, roster, { moves, starters });
@@ -184,7 +184,7 @@ export function registerAccountTools(server: McpServer, ctx: ServerContext): voi
         ctx.client.cache.delete(`GET /league/${encodeURIComponent(league_id)}`);
         const bundle = await loadLeague(ctx, league_id);
         await ctx.players.ensureLoaded();
-        const week = bundle.league.status === "in_season" ? await currentLineupWeek(ctx, bundle) : undefined;
+        const week = isActiveLeague(bundle.league) ? await currentLineupWeek(ctx, bundle) : undefined;
         let roster = await resolveOwnRoster(ctx, bundle, roster_id, week !== undefined);
         if (week !== undefined) roster = await weeklyRoster(ctx, bundle, roster, week);
         const capacity = num(bundle.league.settings?.reserve_slots) || (bundle.league.roster_positions ?? []).filter((s) => s === "IR").length;
@@ -227,7 +227,7 @@ export function registerAccountTools(server: McpServer, ctx: ServerContext): voi
         ctx.client.cache.delete(`GET /league/${encodeURIComponent(league_id)}`);
         const bundle = await loadLeague(ctx, league_id);
         await ctx.players.ensureLoaded();
-        const week = bundle.league.status === "in_season" ? await currentLineupWeek(ctx, bundle) : undefined;
+        const week = isActiveLeague(bundle.league) ? await currentLineupWeek(ctx, bundle) : undefined;
         let roster = await resolveOwnRoster(ctx, bundle, roster_id, week !== undefined);
         if (week !== undefined) roster = await weeklyRoster(ctx, bundle, roster, week);
         const capacity = num(bundle.league.settings?.taxi_slots);

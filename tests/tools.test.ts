@@ -381,6 +381,21 @@ describe("players", () => {
       await o.close();
     }
   });
+
+  it("get_free_agents keeps kickoff lock checks active during fantasy playoffs (post_season)", async () => {
+    const o = await connectedClient({
+      [`/league/${LEAGUE_ID}`]: { ...league, status: "post_season" },
+      [SCHEDULE_URL]: [...schedule2026, { game_id: "202650007", week: 5, date: "2026-10-08", home: "PHI", away: "GB", status: "complete" }],
+    });
+    try {
+      const { data } = await o.call("get_free_agents", { league_id: LEAGUE_ID });
+      expect(data!.week).toBe(5);
+      const byName = new Map((data!.free_agents as Record<string, unknown>[]).map((f) => [f.name, f]));
+      expect(byName.get("Rookie Runner")).toMatchObject({ availability: "locked" });
+    } finally {
+      await o.close();
+    }
+  });
 });
 
 describe("projections & stats", () => {

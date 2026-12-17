@@ -16,7 +16,7 @@ export interface SleeperUser {
   [key: string]: unknown;
 }
 
-export type LeagueStatus = "pre_draft" | "drafting" | "in_season" | "complete" | string;
+export type LeagueStatus = "pre_draft" | "drafting" | "in_season" | "post_season" | "complete" | string;
 
 export interface League {
   league_id: string;

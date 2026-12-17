@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { loadLeague, resolveRoster, resolveWeek, ToolError, type ServerContext } from "../context.js";
-import { round, startingSlots, teamLabel } from "../format.js";
+import { isActiveLeague, round, startingSlots, teamLabel } from "../format.js";
 import { loadWeekGames } from "../games.js";
 import { injuryMetadata } from "../injuries/context.js";
 import { validateLineupLocksFromSnapshot } from "../lineups.js";
@@ -45,7 +45,7 @@ export function registerLineupComparisonTool(server: McpServer, ctx: ServerConte
         }
         const [bundle, { week, state }] = await Promise.all([loadLeague(ctx, league_id), resolveWeek(ctx, undefined), ctx.players.ensureLoaded()]);
         if (bundle.league.season !== state.season || state.season_type !== "regular" ||
-            bundle.league.status !== "in_season" || bundle.league.settings?.leg !== week) {
+            !isActiveLeague(bundle.league) || bundle.league.settings?.leg !== week) {
           throw new ToolError("compare_lineups supports the current regular-season NFL week in an active, synchronized league only.");
         }
         if (Number(bundle.league.settings?.best_ball) === 1) throw new ToolError("Best-ball leagues select starters automatically; manual lineup comparisons are not supported.");
