@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ToolError, hasTeamSelector, loadLeague, resolveRoster, resolveWeek, type LeagueBundle, type ServerContext } from "../context.js";
 import type { BracketMatch, Matchup, Roster } from "../sleeper/types.js";
 import type { PlayerRef } from "../sleeper/players.js";
-import { num, points, record, round, startingSlots, teamLabel } from "../format.js";
+import { isActiveLeague, num, points, record, round, startingSlots, teamLabel } from "../format.js";
 import { guard, leagueIdSchema, teamSelectorShape, weekSchema } from "./shared.js";
 import { weeklyRoster } from "../lineups.js";
 
@@ -22,7 +22,7 @@ export function registerRosterTools(server: McpServer, ctx: ServerContext): void
         const bundle = await loadLeague(ctx, league_id);
         await ctx.players.ensureLoaded();
         let roster = await resolveRoster(ctx, bundle, selector);
-        const week = bundle.league.status === "in_season" ? (await resolveWeek(ctx, undefined)).week : undefined;
+        const week = isActiveLeague(bundle.league) ? (await resolveWeek(ctx, undefined)).week : undefined;
         if (week !== undefined) roster = await weeklyRoster(ctx, bundle, roster, week);
         return {
           league_id: bundle.league.league_id, league: bundle.league.name, season: bundle.league.season,

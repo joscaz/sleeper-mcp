@@ -25,6 +25,11 @@ export const SLOT_ELIGIBILITY: Record<string, string[]> = {
 
 const BENCH_SLOTS = new Set(["BN", "IR", "TAXI"]);
 
+/** True while a league is playing weekly matchups (regular season or fantasy playoffs). */
+export function isActiveLeague(league: Pick<League, "status">): boolean {
+  return league.status === "in_season" || league.status === "post_season";
+}
+
 /** Starting slots in league order (roster_positions minus bench-type slots). */
 export function startingSlots(league: Pick<League, "roster_positions">): string[] {
   return (league.roster_positions ?? []).filter((slot) => !BENCH_SLOTS.has(slot));

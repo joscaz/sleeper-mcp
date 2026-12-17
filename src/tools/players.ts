@@ -4,7 +4,7 @@ import { loadLeague, ToolError, type LeagueBundle, type ServerContext } from "..
 import { playerHeadshotUrl } from "../sleeper/client.js";
 import { isActive, isTeamDefense, playerFullName } from "../sleeper/players.js";
 import type { NflState, Player } from "../sleeper/types.js";
-import { isoDate, num } from "../format.js";
+import { isActiveLeague, isoDate, num } from "../format.js";
 import { hasKickedOff, loadWeekGames, nflTeam } from "../games.js";
 import { guard, leagueIdSchema, positionSchema, sportSchema } from "./shared.js";
 import { injuryMetadata } from "../injuries/context.js";
@@ -185,7 +185,7 @@ async function loadAvailability(ctx: ServerContext, bundle: LeagueBundle, state:
   const league = bundle.league;
   const settings = league.settings ?? {};
   const waiverDays = typeof settings.waiver_clear_days === "number" ? settings.waiver_clear_days : DEFAULT_WAIVER_CLEAR_DAYS;
-  if (league.status !== "in_season" || league.season !== state.season || state.season_type !== "regular") {
+  if (!isActiveLeague(league) || league.season !== state.season || state.season_type !== "regular") {
     return { of: () => null, week: null, waiverDays };
   }
 

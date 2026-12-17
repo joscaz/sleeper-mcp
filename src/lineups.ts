@@ -1,5 +1,5 @@
 import { ToolError, type LeagueBundle, type ServerContext } from "./context.js";
-import { startingSlots } from "./format.js";
+import { isActiveLeague, startingSlots } from "./format.js";
 import { hasKickedOff, loadWeekGames, nflTeam, type WeekGames } from "./games.js";
 import type { GqlMatchupLeg } from "./sleeper/graphql.js";
 import type { Roster } from "./sleeper/types.js";
@@ -28,7 +28,7 @@ export async function readWeeklyLeg(ctx: ServerContext, bundle: LeagueBundle, ro
 
 /** Current in-season reads must describe the scoring lineup, not roster defaults. */
 export async function weeklyRoster(ctx: ServerContext, bundle: LeagueBundle, roster: Roster, week: number, requireMatchup = false): Promise<Roster> {
-  if (bundle.league.status !== "in_season") return roster;
+  if (!isActiveLeague(bundle.league)) return roster;
   if (ctx.auth) {
     const leg = await readWeeklyLeg(ctx, bundle, roster.roster_id, week);
     if (requireMatchup && leg.matchup_id == null) throw new ToolError("This team has no scoring matchup this week; nothing was sent.");
@@ -47,7 +47,7 @@ export async function currentLineupWeek(ctx: ServerContext, bundle: LeagueBundle
   ctx.client.cache.delete(`GET /league/${encodeURIComponent(leagueId)}`);
   const [state, league] = await Promise.all([ctx.client.getNflState("nfl"), ctx.client.getLeague(leagueId)]);
   const week = state.week;
-  if (league.status !== "in_season" || league.season !== state.season || state.season_type !== "regular" ||
+  if (!isActiveLeague(league) || league.season !== state.season || state.season_type !== "regular" ||
       !Number.isInteger(week) || week < 1 || week > 18 || league.settings?.leg !== week ||
       (expectedWeek !== undefined && week !== expectedWeek)) {
     throw new ToolError("The league and NFL scoring week do not agree, or the week changed. Refresh in Sleeper before retrying; nothing was sent.");

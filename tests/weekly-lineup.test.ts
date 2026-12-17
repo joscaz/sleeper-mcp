@@ -238,6 +238,19 @@ describe("weekly lineup authority", () => {
     expect(calls.some((c) => c.op === "update_matchup_leg")).toBe(false);
   });
 
+  it("uses weekly matchup starters for get_roster and set_lineup during fantasy playoffs (post_season)", async () => {
+    const { call, calls } = await setup({ routes: { [`/league/${LEAGUE_ID}`]: { ...league, status: "post_season" } } });
+    const rosterRes = await call("get_roster", { league_id: LEAGUE_ID, username: "alice" });
+    expect(rosterRes.result.isError).toBeFalsy();
+    expect(rosterRes.data).toMatchObject({ week: 5, lineup_source: "weekly_matchup" });
+
+    const setRes = await call("set_lineup", { league_id: LEAGUE_ID, moves: [{ start: "Sam LaPorta", bench: "Travis Kelce" }] });
+    expect(setRes.result.isError).toBeFalsy();
+    expect(setRes.data).toMatchObject({ week: 5, lineup_source: "weekly_matchup", verified: true });
+    expect(calls.some((c) => c.op === "update_matchup_leg")).toBe(true);
+    expect(calls.some((c) => c.op === "roster_update_starters")).toBe(false);
+  });
+
   it("keeps roster-default updates for pre-season leagues", async () => {
     const { call, calls } = await setup({ routes: { [`/league/${LEAGUE_ID}`]: { ...league, status: "pre_draft" } } });
     const { data, result } = await call("set_lineup", { league_id: LEAGUE_ID, moves: [{ start: "Sam LaPorta", bench: "Travis Kelce" }] });
